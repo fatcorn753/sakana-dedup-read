@@ -1,0 +1,29 @@
+name = "@me/dedup-read"
+version = "0.1.0"
+description = "Short-circuits redundant read_file calls when the exact same file range was already read and has not changed on disk."
+kind = "middleware.wasm_module"
+api_version = "1.0.0"
+source = "./dedup_read.wasm"
+trust = "sandboxed-runtime"
+
+priority = -50
+
+[links]
+wasi = true
+
+[contributes]
+hooks = ["model.before_call", "tool.before_execute", "tool.after_execute"]
+
+[permissions]
+middleware_actions = ["tool.short_circuit"]
+
+[parameters]
+# Only deduplicate files at least this size (bytes).
+min_bytes = 1500
+# Maximum tracked read entries in session state.
+max_entries = 64
+
+[limits]
+timeout_ms = 2000
+memory_mb = 32
+max_output_bytes = 16384
